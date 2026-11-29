@@ -11,46 +11,154 @@
   Публикатор (UserTests-Pipeline, skills/user-test/scripts/publish_test.py) заменяет единственную метку данных
   внутри <script id="tests-data"> на JSON с данными страницы, заменив в JSON каждое "</" на "<\/". Вся вёрстка — здесь.
   Вид повторяет общий шаблон каталога (_templates/index-template.html); CSS вкладок совпадает с вставкой ut-tabs в нём.
-  Шаблон-версия: 6
+  У карточки теста якорь — ID теста: <base>/_tests/<фича>/#<ID> прокручивает к карточке и подсвечивает её.
+  Тема одна — тёмная. Внешнее — только шрифты Google Fonts.
+  Шаблон-версия: 7
 -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#e3e2dd;--accent:#3355ff;--chip:#eef0ff;
---live:#1f8a4c;--live-bg:#e3f4ea;--pilot:#9a6400;--pilot-bg:#fbf0d9;--draft:#6b6b66;--draft-bg:#ecebe7;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--card:#1e1e1c;--ink:#f0efe9;--muted:#a3a29b;--line:#2f2f2c;--accent:#8ea2ff;--chip:#262a40;
---live:#7ad7a0;--live-bg:#1d3326;--pilot:#f0c070;--pilot-bg:#3a2f18;--draft:#a3a29b;--draft-bg:#2a2a27;color-scheme:dark}}
+/* Каталог и раздел «Юзер-тесты»: визуальный язык отчёта (направление D). Тема одна — тёмная. */
+:root{
+  --bg:#1f242c; --surface:#2a303a; --fg:#eef1f6; --muted:#a0a8b7; --line:#3a414d; --chip:#353c48; --accent:#b9c5ff;
+  --ok:#55c45e; --warn:#f0cd3a; --bad:#f0544f; --y:#f2d23c; --link:#8fb2ff;
+  --btn1:linear-gradient(180deg,#fbe36a,#efc92a); --btn1-fg:#23211a;
+  --btn2:linear-gradient(180deg,#e6ebff,#b7c3f3); --btn2-fg:#1e2333;
+  --f-head:"Exo 2","Golos Text",system-ui,sans-serif;
+  --f-text:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-text);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:64rem;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px))}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.crumbs{font-size:14px;color:var(--muted);margin-bottom:8px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px}.lead{color:var(--muted);margin:0 0 24px}
-.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
-.card h2{font-size:18px;margin:0 0 4px}.meta{font-size:13px;color:var(--muted)}
-.desc{margin:6px 0 0}.proto{margin:6px 0 0;font-size:14px;color:var(--muted)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{display:inline-block;padding:8px 14px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:14px}
-.btn.btn2{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-@media (prefers-color-scheme:dark){.btn{color:#111}}
-.fresh{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:600;vertical-align:middle;background:var(--accent);color:#fff}
-@media (prefers-color-scheme:dark){.fresh{color:#111}}
-.newest{font-size:13px;margin-top:4px}
-.chips{margin-top:8px}
-.chip{display:inline-block;border-radius:8px;padding:2px 10px;margin:0 6px 6px 0;font-size:13px;background:var(--chip)}
-.st-live{background:var(--live-bg);color:var(--live);font-weight:600}.st-pilot{background:var(--pilot-bg);color:var(--pilot);font-weight:600}
-.st-draft,.st-closed{background:var(--draft-bg);color:var(--draft)}
-.empty{color:var(--muted)}footer{margin-top:32px;font-size:12px;color:var(--muted)}
-.noscript{color:var(--muted)}
-.post{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
-.post-text{margin:0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:15px}
-.post .row{margin-top:10px;align-items:center}.post-ok{font-size:13px;color:var(--muted)}
-button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
-.ut-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 16px}.ut-tab{flex:1;text-align:center;padding:10px 12px;font-size:16px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;text-decoration:none}a.ut-tab:hover{color:var(--ink);text-decoration:none}.ut-tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+[id]{scroll-margin-top:24px}
+h1.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:0 0 12px;font:700 .74rem/1.3 var(--f-head);text-transform:uppercase;letter-spacing:.08em;color:var(--y)}
+.crumbs a{color:color-mix(in srgb,var(--y) 62%,var(--bg))}
+.crumbs a.root{color:#d3d8e1}
+.crumbs a:hover{text-decoration:none;filter:brightness(1.18)}
+.crumbs .step{white-space:nowrap}
+.crumbs .sep{color:var(--muted);margin:0 9px;font-size:1.2em;line-height:1}
+.crumbs [aria-current]{color:var(--y)}
+.lead{color:var(--muted);margin:0 0 20px;max-width:68ch}
+.lead b{color:var(--fg);font-weight:700}
+.lead .back{display:inline-flex;align-items:center;margin-right:10px;color:var(--y);text-decoration:none;vertical-align:-2px}   /* «<<» — к списку */
+.lead .back svg{display:block;width:19px;height:15px}
+.lead .back:hover{text-decoration:none;filter:brightness(1.15)}
+.mono{font-family:var(--f-data);font-size:.9em}
+.n{color:var(--y);font-weight:700}
+
+/* списки карточек */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:12px}
+.list{display:grid;gap:12px}
+.frow{grid-template-columns:minmax(15rem,1fr) 1.7fr;column-gap:24px;padding-right:52px}
+.frow .fr{border-left:1px solid color-mix(in srgb,var(--line) 85%,transparent);padding-left:24px}   /* разделитель: от края карточки отступает на её внутренний отступ */
+.frow .desc{color:#c4cad5}
+.fl,.fr{display:grid;gap:8px;align-content:start;min-width:0}
+a.card.frow::after{top:50%;right:22px;margin-top:-5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:8px;align-content:start;min-width:0;color:var(--fg)}
+a.card{position:relative;text-decoration:none;transition:border-color .15s,background-color .15s}
+a.card:hover{border-color:#5a6477;background:#2e3541;text-decoration:none}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.card::after{content:"";position:absolute;right:20px;top:24px;width:8px;height:8px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg)}
+a.card:hover::after{border-color:var(--fg)}
+.card h2{font:800 1.2rem/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.02em;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0}
+a.card h2{padding-right:22px}
+.item h2{font-weight:700;font-size:1.18rem;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.meta{font-size:.86rem;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:2px 17px;overflow:hidden}   /* «·» перенесённой строки уходит за левый край и обрезается */
+.meta>span{position:relative}
+.meta>span+span::before{content:"·";position:absolute;left:-11px;color:#5a6477}
+.meta .mono{color:var(--fg)}
+.ver{font-family:var(--f-data);font-size:.8rem;font-weight:600;color:var(--fg);background:var(--chip);border-radius:4px;padding:1px 6px}
+.desc{margin:2px 0 0;max-width:75ch}
+.newest{font-size:.86rem;color:var(--muted)}
+.newest b{color:var(--fg);font-weight:600}
+.proto{margin:0;font-size:.88rem;color:var(--muted)}
+.proto a,.proto .pn{font-family:var(--f-data);font-size:.95em}
+.proto a{color:var(--link)}.proto a:hover{text-decoration:underline;text-underline-offset:3px}
+.proto .pn{color:var(--fg)}
+
+/* плашки: «новый / обновлён», статусы тестов, примечания */
+.fresh{display:inline-block;font:800 .66rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.07em;padding:4px 7px 3px;border-radius:4px;background:var(--y);color:var(--btn1-fg);white-space:nowrap}
+.fresh.upd{background:transparent;color:var(--y);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--y) 75%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:6px;background:var(--chip);color:var(--muted);font-size:.8rem;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.st-live{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.st-pilot{background:color-mix(in srgb,var(--y) 24%,transparent);color:var(--warn)}
+.st-draft{background:#14171c;color:var(--muted)}
+.st-draft::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.st-closed{background:var(--chip);color:var(--muted)}
+.chip.note{font-weight:500}
+.chip.due{background:#d8413c;color:#fff;font-weight:700}   /* срок у идущего теста (Идёт, Пилот) */
+.chip.due .mono{color:#fff;font-weight:600}
+.chip.due::before{content:"";width:10px;height:10px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.6px #fff;
+  background:linear-gradient(#fff,#fff) 4.2px 2px/1.6px 4px no-repeat,linear-gradient(#fff,#fff) 4.2px 4.4px/3.2px 1.6px no-repeat}
+.active{list-style:none;margin:2px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:7px}
+.active li{display:grid;grid-template-columns:4.8rem 1fr;gap:8px;align-items:baseline;font-size:.88rem;min-width:0}
+.active .chip{justify-self:start}
+.active .t{min-width:0;overflow-wrap:anywhere}
+
+/* кнопки: основная жёлтая, вторичная сиреневая; полоса кнопок — низ карточки */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px 8px;border:0;border-radius:6px;cursor:pointer;
+  background:var(--btn1);color:var(--btn1-fg);font:800 .82rem/1.25 var(--f-head);text-transform:uppercase;letter-spacing:.05em;text-decoration:none;
+  box-shadow:0 2px 0 rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.btn2{background:var(--btn2);color:var(--btn2-fg)}
+.btn:hover{filter:brightness(1.06);text-decoration:none}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.btn3{background:linear-gradient(180deg,#6b7486,#4e5666);color:#f2f4f8;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.28)}   /* «Текст поста»: серая сланцевая, как «Подробнее» в референсах */
+.btn.btn3:hover{filter:brightness(1.1)}
+.btn.btn3[aria-expanded="true"]{background:linear-gradient(180deg,#4e5666,#5d6576);filter:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card>.row{margin:8px -20px -18px;padding:12px 20px;background:rgba(0,0,0,.16);border-top:1px solid var(--line);border-radius:0 0 11px 11px}
+
+/* зафиксированные версии прототипа */
+.frozen{display:grid;gap:8px;margin-top:4px;padding-top:12px;border-top:1px dashed var(--line)}
+.frozen h3{margin:0;font:700 .72rem/1 var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+a.chip.fz{color:var(--fg);font-family:var(--f-data);font-weight:500;font-size:.78rem;padding:4px 10px;box-shadow:inset 0 0 0 1px var(--line)}
+a.chip.fz:hover{background:#3f4754;text-decoration:none}
+
+/* текст поста */
+.post{position:relative;display:grid;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:4px}
+.post-text{margin:0;padding-right:28px;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.94rem}
+.post .btn{padding:7px 13px 6px;font-size:.76rem}
+.post-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:6px;background:transparent;cursor:pointer;padding:0}
+.post-x::before,.post-x::after{content:"";position:absolute;left:7px;right:7px;top:14px;height:2px;border-radius:1px;background:var(--bad)}
+.post-x::before{transform:rotate(45deg)}.post-x::after{transform:rotate(-45deg)}
+.post-x:hover{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.post-x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.post-ok{font-size:.84rem;color:var(--muted)}
+
+/* переход по якорю на карточку теста (ссылка из отчёта): вспышка и жёлтая рамка */
+.card.target{border-color:color-mix(in srgb,var(--y) 80%,transparent);animation:target 2.2s ease-out}
+@keyframes target{0%{box-shadow:0 0 0 6px color-mix(in srgb,var(--y) 55%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+
+.empty,.noscript{color:var(--muted)}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+
+@media (max-width:640px){
+  main{padding-top:20px}
+  h1.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:0 0 12px;font:700 .74rem/1.3 var(--f-head);text-transform:uppercase;letter-spacing:.08em;color:var(--y)}
+  .frow{grid-template-columns:1fr}
+  a.card.frow::after{top:24px;margin-top:0}
+  .frow .fr{border-left:0;padding-left:0;border-top:1px solid color-mix(in srgb,var(--line) 85%,transparent);padding-top:10px;margin-top:4px}
+  .card{padding:16px}
+  .card>.row{margin:6px -16px -16px;padding:12px 16px}
+  .card>.row .btn{flex:1 1 auto}
+  a.card::after{right:16px;top:22px}
+  .head{grid-template-columns:1fr}
+  .head .st{justify-self:start;order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ut-tabs{display:flex;margin:2px 0 22px;background:#161a20;border:1px solid var(--line);border-radius:6px;overflow-x:auto;scrollbar-width:none}.ut-tabs::-webkit-scrollbar{display:none}.ut-tab{flex:1 0 auto;min-width:8rem;text-align:center;padding:15px 18px 12px;font:800 1.05rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.03em;color:var(--fg);border-bottom:3px solid transparent;text-decoration:none;white-space:nowrap}.ut-tab:first-child{border-radius:5px 0 0 5px}.ut-tab:last-child{border-radius:0 5px 5px 0}a.ut-tab:hover{background:rgba(255,255,255,.04);color:var(--fg);text-decoration:none}a.ut-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.ut-tab.on{background:linear-gradient(180deg,#5b6679,#3a4251);border-bottom-color:#e9edf5}@media (max-width:640px){.ut-tab{min-width:0;font-size:.85rem;padding:13px 12px 10px}}
 </style>
 </head>
 <body>
 <main id="app"><noscript><p class="noscript">Для просмотра страницы включите JavaScript.</p></noscript></main>
-<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-11-25T13:34:19.660+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-23T12:55:32.285+00:00","size":7256700},"report_full":{"updated_at":"2026-11-23T12:56:23.907+00:00","size":7294595},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
+<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-11-29T17:18:11.325+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-23T12:55:32.285+00:00","size":7256700},"report_full":{"updated_at":"2026-11-23T12:56:23.907+00:00","size":7294595},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
 <script>
 (function () {
   "use strict";
@@ -67,6 +175,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
     if (text != null) n.textContent = text;
     return n;
   }
+  function add(parent, child) { parent.appendChild(typeof child === "string" ? document.createTextNode(child) : child); return parent; }
   function has(v) { return v !== null && v !== undefined && v !== ""; }
   function fmtDate(iso) {
     if (!has(iso)) return "";
@@ -78,20 +187,30 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
     if (n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) return few;
     return many;
   }
-  // «новый» / «обновлён» — 3 дня; свежее — сверху (разбор прогона 24.11.2026, F-01: новый прототип искали внизу списка)
+  function meta(parts) {
+    var m = el("div", "meta");
+    parts.forEach(function (p) { if (p) m.appendChild(add(el("span"), p)); });
+    return m;
+  }
+  function count(n, one, few, many) { var s = el("span"); add(s, el("b", "n", String(n))); add(s, " " + plural(n, one, few, many)); return s; }
+  function dated(label, iso) { var s = el("span"); add(s, label + " "); add(s, el("span", "mono", fmtDate(iso))); return s; }
+  // «новый» / «обновлён» — 3 дня; свежее — сверху: новый тест иначе ищут внизу списка
   var FRESH_MS = 3 * 24 * 3600 * 1000;
   function ageMs(iso) { var t = Date.parse(String(iso || "")); return isNaN(t) ? Infinity : Date.now() - t; }
   function freshness(x) { return ageMs(x.created_at) < FRESH_MS ? "новый" : ageMs(x.updated_at) < FRESH_MS ? "обновлён" : ""; }
   function stamp(x) { return String(x.updated_at || x.created_at || ""); }
   function titleWithBadge(x, text) {
-    var h = el("h2", null, text), f = freshness(x);
-    if (f) h.appendChild(el("span", "fresh", f));
+    var h = el("h2"), f = freshness(x);
+    add(h, el("span", null, text));
+    if (f) h.appendChild(el("span", "fresh" + (f === "обновлён" ? " upd" : ""), f));
     return h;
   }
   function newestLine(list, name) {
     var n = list.slice().sort(function (a, b) { return stamp(b).localeCompare(stamp(a)); })[0];
     if (!n || !freshness(n)) return null;
-    return el("div", "newest", "Новое: " + name(n) + " · " + fmtDate(stamp(n)));
+    var d = el("div", "newest");
+    add(d, "Новое: "); add(d, el("b", null, name(n))); add(d, " · "); add(d, el("span", "mono", fmtDate(stamp(n))));
+    return d;
   }
   function lastUpdate(f) {
     var u = String(f.updated_at || "");
@@ -101,66 +220,105 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
   function footer() {
     app.appendChild(el("footer", null, "Страница создаётся автоматически при публикации теста. Ручные правки будут перезаписаны."));
   }
+  // переход по якорю на карточку теста (#ID теста, ссылка из отчёта): прокрутить и подсветить
+  function focusHash() {
+    var id = decodeURIComponent(location.hash.slice(1)), c = id && document.getElementById(id);
+    if (!c || !c.classList.contains("card")) return;
+    c.classList.remove("target"); void c.offsetWidth; c.classList.add("target");
+    c.scrollIntoView({ block: "start" });
+  }
 
   var STATUS = { live: "Идёт", pilot: "Пилот", draft: "Черновик", closed: "Закрыт" };
   var ORDER = { live: 0, pilot: 1, draft: 2, closed: 3 };
   var MODE = { shared: "общий прототип", isolated: "изолированные флоу" };
-  var catalogTitle = has(data.catalog_title) ? data.catalog_title : "Прототипы";
+  var siteTitle = has(data.catalog_title) ? data.catalog_title : "Прототипы";   // название каталога из настроек — в заголовке вкладки браузера
+  var catalogTitle = "Каталог";                                                // общий заголовок всех страниц
+  // «<<» назад к списку: две тонкие угловые скобки, как на клавиатуре
+  function arrows() {
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+    svg.setAttribute("viewBox", "0 0 19 15"); svg.setAttribute("aria-hidden", "true");
+    path.setAttribute("d", "M8 1.5 2 7.5 8 13.5M16.5 1.5 10.5 7.5 16.5 13.5");
+    path.setAttribute("fill", "none"); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "1.9");
+    path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path); return svg;
+  }
+  // заголовок страницы — хлебные крошки: [[текст, ссылка], …]; «Каталог» — серо-белый, путь — приглушённый жёлтый,
+  // где вы сейчас — жёлтый (без ссылки). h — готовый h1 (на главной его создаёт строка, после которой встают вкладки)
+  function crumbs(items, h) {
+    h = h || el("h1"); h.className = "crumbs"; h.textContent = "";
+    items.forEach(function (it, i) {
+      var last = i === items.length - 1, x = el(last ? "span" : "a", i === 0 ? "root" : null, it[0]);
+      if (last) x.setAttribute("aria-current", "page"); else x.href = it[1];
+      if (!i) { h.appendChild(x); return; }
+      var step = el("span", "step"); step.appendChild(el("span", "sep", "›")); step.appendChild(x); h.appendChild(step);   // «›» переносится вместе с пунктом
+    });
+    return h;
+  }
   var features = (data.features || []).slice();
   function st(t) { return has(t.status) ? t.status : "draft"; }
 
   function renderSection() {
-    document.title = catalogTitle + " · Юзер-тесты";
+    document.title = siteTitle + " · Юзер-тесты";
     app.appendChild(el("h1", null, catalogTitle));
     var nav = el("nav", "ut-tabs");
     var tp = el("a", "ut-tab", "Прототипы"); tp.href = fileLinks ? "../index.html" : "../"; nav.appendChild(tp);
     nav.appendChild(el("span", "ut-tab on", "Юзер-тесты"));
     app.appendChild(nav);
-    app.appendChild(el("p", "lead", "Все опубликованные юзер-тесты по фичам."));
+    crumbs([[catalogTitle, (fileLinks ? "../index.html" : "../")], ["Юзер-тесты"]], app.querySelector("h1"));
+    var lead = el("p", "lead", "Все опубликованные "); add(lead, el("b", null, "юзер-тесты")); add(lead, " по фичам."); app.appendChild(lead);
     features.sort(function (a, b) { return lastUpdate(b).localeCompare(lastUpdate(a)) || String(a.slug).localeCompare(String(b.slug)); });
     if (!features.length) app.appendChild(el("p", "empty", "Пока ничего не опубликовано."));
+    var grid = el("div", "list"); app.appendChild(grid);
     features.forEach(function (f) {
       var tests = f.tests || [], n = tests.length;
-      var card = el("a", "card"); card.href = href(f.slug);
-      card.appendChild(el("h2", null, has(f.title) ? f.title : f.slug));
+      var card = el("a", "card frow"); card.href = href(f.slug);
+      var L = el("div", "fl"), R = el("div", "fr"); card.appendChild(L); card.appendChild(R);
+      L.appendChild(el("h2", null, has(f.title) ? f.title : f.slug));
       var upd = lastUpdate(f);
-      card.appendChild(el("div", "meta", n + " " + plural(n, "тест", "теста", "тестов") + (upd ? " · обновлено " + fmtDate(upd) : "")));
+      L.appendChild(meta([count(n, "тест", "теста", "тестов"), upd && dated("обновлено", upd)]));
       var nl = newestLine(tests, function (t) { return has(t.title) ? t.title : t.slug; });
-      if (nl) card.appendChild(nl);
-      if (has(f.description)) card.appendChild(el("p", "desc", f.description));
+      if (nl) L.appendChild(nl);
+      if (has(f.description)) R.appendChild(el("p", "desc", f.description));
       var active = tests.filter(function (t) { return st(t) === "live" || st(t) === "pilot"; });
       if (active.length) {
-        var chips = el("div", "chips");
-        active.forEach(function (t) { chips.appendChild(el("span", "chip st-" + st(t), STATUS[st(t)] + ": " + (has(t.title) ? t.title : t.slug))); });
-        card.appendChild(chips);
+        var ul = el("ul", "active");
+        active.forEach(function (t) {
+          var li = el("li"); li.appendChild(el("span", "chip st st-" + st(t), STATUS[st(t)]));
+          li.appendChild(el("span", "t", has(t.title) ? t.title : t.slug)); ul.appendChild(li);
+        });
+        R.appendChild(ul);
       }
-      app.appendChild(card);
+      grid.appendChild(card);
     });
     footer();
   }
 
   function renderFeature(f) {
     var title = has(f.title) ? f.title : f.slug;
-    document.title = title + " · Юзер-тесты";
-    var crumbs = el("div", "crumbs"); var up = el("a", null, "Юзер-тесты");
-    up.href = fileLinks ? "../index.html" : "../"; crumbs.appendChild(up); app.appendChild(crumbs);
-    app.appendChild(el("h1", null, title));
-    app.appendChild(el("p", "lead", has(f.description) ? f.description : "Юзер-тесты фичи"));
+    document.title = title + " · Юзер-тесты · " + siteTitle;
+    app.appendChild(crumbs([[catalogTitle, (fileLinks ? "../../index.html" : "../../")], ["Юзер-тесты", (fileLinks ? "../index.html" : "../")], [title]]));
+    var lead = el("p", "lead"), back = el("a", "back");   // назад к списку — на ту же страницу, что предпоследняя крошка
+    back.href = fileLinks ? "../index.html" : "../"; back.title = "К списку"; back.setAttribute("aria-label", "К списку");
+    back.appendChild(arrows()); lead.appendChild(back); add(lead, has(f.description) ? f.description : "Юзер-тесты фичи"); app.appendChild(lead);
+    var list = el("div", "list"); app.appendChild(list);
     (f.tests || []).slice().sort(function (a, b) {
       return (ORDER[st(a)] - ORDER[st(b)]) || String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
     }).forEach(function (t) {
-      var card = el("div", "card");
-      card.appendChild(titleWithBadge(t, has(t.title) ? t.title : t.slug));
-      var bits = ["v" + (has(t.version) ? t.version : 1)];
-      if (has(t.scenarios)) bits.push(t.scenarios + " " + plural(t.scenarios, "задание", "задания", "заданий"));
-      if (has(t.mode)) bits.push(MODE[t.mode] || t.mode);
-      if (has(t.updated_at)) bits.push("обновлено " + fmtDate(t.updated_at));
-      card.appendChild(el("div", "meta", bits.join(" · ")));
-      var chips = el("div", "chips");
-      chips.appendChild(el("span", "chip st-" + st(t), STATUS[st(t)] || st(t)));
-      if (t.demo) chips.appendChild(el("span", "chip", "демо-режим: ответы не отправляются"));
-      if (has(t.close_at)) chips.appendChild(el("span", "chip", "до " + fmtDate(t.close_at)));
-      card.appendChild(chips);
+      var card = el("div", "card item"); card.id = t.slug;
+      var head = el("div", "head");
+      head.appendChild(titleWithBadge(t, has(t.title) ? t.title : t.slug));
+      head.appendChild(el("span", "chip st st-" + st(t), STATUS[st(t)] || st(t)));
+      card.appendChild(head);
+      var sc = has(t.scenarios) ? count(t.scenarios, "задание", "задания", "заданий") : null;
+      card.appendChild(meta([el("span", "mono", t.slug), el("span", "ver", "v" + (has(t.version) ? t.version : 1)), sc,
+                             has(t.mode) && (MODE[t.mode] || t.mode), has(t.updated_at) && dated("обновлено", t.updated_at)]));
+      if (t.demo || has(t.close_at)) {
+        var chips = el("div", "chips");
+        if (t.demo) chips.appendChild(el("span", "chip note", "демо-режим: ответы не отправляются"));
+        if (has(t.close_at)) { var c = el("span", "chip " + (st(t) === "live" || st(t) === "pilot" ? "due" : "note"));   // у идущего теста срок — красным
+          add(c, "до "); add(c, el("span", "mono", fmtDate(t.close_at))); chips.appendChild(c); }
+        card.appendChild(chips);
+      }
       if (has(t.description)) card.appendChild(el("p", "desc", t.description));
       var p = t.prototype;
       if (p && (has(p.feature) || has(p.prototype))) {
@@ -168,35 +326,38 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
         var name = (has(p.feature_title) ? p.feature_title : p.feature) + " / " + (has(p.title) ? p.title : p.prototype) +
                    (has(p.version) ? " · v" + p.version : "");
         if (p.in_catalog) { var a = el("a", null, name); a.href = href("../../" + p.feature + "/" + p.prototype); line.appendChild(a); }
-        else line.appendChild(document.createTextNode(name));
+        else line.appendChild(el("span", "pn", name));
         card.appendChild(line);
       }
       var row = el("div", "row");
       var open = el("a", "btn", "Открыть тест"); open.href = href(t.slug); row.appendChild(open);
+      if (has(t.announcement) && st(t) !== "closed") addPost(card, row, t);   // сначала рассылка, отчёты — после теста
       if (t.report) { var rep = el("a", "btn btn2", "Отчёт"); rep.href = t.slug + "/report.html"; row.appendChild(rep); }
       if (t.report_full) { var full = el("a", "btn btn2", "Полный отчёт"); full.href = t.slug + "/report.full.html"; row.appendChild(full); }
       card.appendChild(row);
-      if (has(t.announcement) && st(t) !== "closed") addPost(card, row, t);
-      app.appendChild(card);
+      list.appendChild(card);
     });
     footer();
   }
 
-  /* Текст поста для Slack (F-29, 20.11.2026): «Текст поста» раскрывает текст и «Скопировать». Метка {ссылка} — полный
+  /* Текст поста для Slack: «Текст поста» раскрывает текст и «Скопировать» над полосой кнопок. Метка {ссылка} — полный
      адрес теста от адреса этой страницы (верен и после переноса каталога). Копирование не удалось — текст выделяется. */
   function postText(t) {
     var url; try { url = new URL(href(t.slug), location.href).href; } catch (e) { url = href(t.slug); }
     return String(t.announcement).split("{ссылка}").join(url);
   }
   function addPost(card, row, t) {
-    var btn = el("button", "btn btn2", "Текст поста"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
+    var btn = el("button", "btn btn3", "Текст поста"); btn.type = "button"; btn.setAttribute("aria-expanded", "false");
     row.appendChild(btn);
     var box = null;
+    var close = function () { box.remove(); box = null; btn.setAttribute("aria-expanded", "false"); };
     btn.onclick = function () {
-      if (box) { box.remove(); box = null; btn.setAttribute("aria-expanded", "false"); return; }
+      if (box) { close(); return; }
       box = el("div", "post");
+      var x = el("button", "post-x"); x.type = "button"; x.title = "Закрыть"; x.setAttribute("aria-label", "Закрыть текст поста");
+      x.onclick = function () { close(); btn.focus(); }; box.appendChild(x);
       var pre = el("pre", "post-text", postText(t)); box.appendChild(pre);
-      var r = el("div", "row"), copy = el("button", "btn", "Скопировать"), ok = el("span", "post-ok");
+      var r = el("div", "row"), copy = el("button", "btn btn2", "Скопировать"), ok = el("span", "post-ok");
       copy.type = "button"; r.appendChild(copy); r.appendChild(ok); box.appendChild(r);
       copy.onclick = function () {
         var text = pre.textContent;
@@ -210,7 +371,7 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual);
         else manual();
       };
-      card.appendChild(box); btn.setAttribute("aria-expanded", "true");
+      card.insertBefore(box, row); btn.setAttribute("aria-expanded", "true");
     };
   }
 
@@ -220,6 +381,8 @@ button.btn{border:0;cursor:pointer;font-family:inherit;line-height:1.5}
   } else {
     renderSection();
   }
+  if (location.hash) focusHash();
+  addEventListener("hashchange", focusHash);
 })();
 </script>
 </body>
