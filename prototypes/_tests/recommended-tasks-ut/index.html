@@ -13,7 +13,7 @@
   Вид повторяет общий шаблон каталога (_templates/index-template.html); CSS вкладок совпадает с вставкой ut-tabs в нём.
   У карточки теста якорь — ID теста: <base>/_tests/<фича>/#<ID> прокручивает к карточке и подсвечивает её.
   Тема одна — тёмная. Внешнее — только шрифты Google Fonts.
-  Шаблон-версия: 8
+  Шаблон-версия: 9
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -99,7 +99,7 @@ a.card h2{padding-right:22px}
 .active{list-style:none;margin:2px 0 0;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:7px}
 .active li{display:grid;grid-template-columns:4.8rem 1fr;gap:8px;align-items:baseline;font-size:.88rem;min-width:0}
 .active .chip{justify-self:start}
-.stc{margin:7px 0 6px;gap:5px}   /* строка фичи: сколько тестов в каждом статусе */
+.stc{margin:9px 0 4px;gap:5px}   /* строка фичи: сколько тестов в каждом статусе */
 .stc .n{color:inherit;font-weight:800}
 .active .t{min-width:0;overflow-wrap:anywhere}
 
@@ -160,7 +160,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 </head>
 <body>
 <main id="app"><noscript><p class="noscript">Для просмотра страницы включите JavaScript.</p></noscript></main>
-<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-11-29T18:37:15.101+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-29T17:36:33.198+00:00","size":7285556},"report_full":{"updated_at":"2026-11-29T17:37:35.678+00:00","size":7331763},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
+<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-11-29T19:08:36.005+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-29T17:36:33.198+00:00","size":7285556},"report_full":{"updated_at":"2026-11-29T17:37:35.678+00:00","size":7331763},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
 <script>
 (function () {
   "use strict";
@@ -194,10 +194,9 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
     parts.forEach(function (p) { if (p) m.appendChild(add(el("span"), p)); });
     return m;
   }
-  // строка фичи: по плашке на каждый статус, где есть тесты (Идёт → Пилот → Черновик → Закрыт), вместо «N тестов»
-  function statusCounts(tests, n) {
+  // строка фичи: по плашке на каждый статус, где есть тесты (Идёт → Пилот → Черновик → Закрыт), под «N тестов · обновлено»
+  function statusCounts(tests) {
     var by = {}, box = el("div", "chips stc");
-    box.setAttribute("aria-label", n + " " + plural(n, "тест", "теста", "тестов"));
     tests.forEach(function (t) { by[st(t)] = (by[st(t)] || 0) + 1; });
     Object.keys(by).sort(function (a, b) { return (a in ORDER ? ORDER[a] : 9) - (b in ORDER ? ORDER[b] : 9); }).forEach(function (k) {
       var c = el("span", "chip st st-" + k, (STATUS[k] || k) + " "); add(c, el("b", "n", String(by[k]))); box.appendChild(c);
@@ -287,8 +286,8 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
       var L = el("div", "fl"), R = el("div", "fr"); card.appendChild(L); card.appendChild(R);
       L.appendChild(el("h2", null, has(f.title) ? f.title : f.slug));
       var upd = lastUpdate(f);
-      L.appendChild(statusCounts(tests, n));
-      if (upd) L.appendChild(meta([dated("обновлено", upd)]));
+      L.appendChild(meta([count(n, "тест", "теста", "тестов"), upd && dated("обновлено", upd)]));
+      L.appendChild(statusCounts(tests));   // сначала сколько всего и когда обновлено, под этим — сколько в каждом статусе
       var nl = newestLine(tests, function (t) { return has(t.title) ? t.title : t.slug; });
       if (nl) L.appendChild(nl);
       if (has(f.description)) R.appendChild(el("p", "desc", f.description));
