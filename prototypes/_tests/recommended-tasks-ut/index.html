@@ -13,7 +13,7 @@
   Вид повторяет общий шаблон каталога (_templates/index-template.html); CSS вкладок совпадает с вставкой ut-tabs в нём.
   У карточки теста якорь — ID теста: <base>/_tests/<фича>/#<ID> прокручивает к карточке и подсвечивает её.
   Тема одна — тёмная. Внешнее — только шрифты Google Fonts.
-  Шаблон-версия: 9
+  Шаблон-версия: 10
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800;900&family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
@@ -55,6 +55,7 @@ h1.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:0 0 
 .frow{grid-template-columns:minmax(15rem,1fr) 1.7fr;column-gap:24px;padding-right:52px}
 .frow .fr{border-left:1px solid color-mix(in srgb,var(--line) 85%,transparent);padding-left:24px}   /* разделитель: от края карточки отступает на её внутренний отступ */
 .frow .desc{color:#c4cad5}
+.frow.solo{grid-template-columns:1fr}   /* правой колонке нечего показать (нет описания фичи и активных тестов) — без пустой колонки с разделителем */
 .fl,.fr{display:grid;gap:8px;align-content:start;min-width:0}
 a.card.frow::after{top:50%;right:22px;margin-top:-5px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:grid;gap:8px;align-content:start;min-width:0;color:var(--fg)}
@@ -141,7 +142,19 @@ a.chip.fz:hover{background:#3f4754;text-decoration:none}
 .empty,.noscript{color:var(--muted)}
 footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 
+/* плашка сборки сайта: время последней сборки и переход на страницу среза для Claude (только у каталога, который собирает
+   сайт комплектом сборки: есть <каталог>/_site/files.json; у остальных плашки нет) */
+main{position:relative}
+.sitebar{position:absolute;top:19px;right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:12px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.sitebar b{color:var(--fg);font-weight:500}
+main.has-sitebar h1.crumbs{padding-right:22rem}
+.sb-btn{font:700 .72rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;border-radius:8px;background:var(--btn2);color:var(--btn2-fg)}
+.sb-btn:hover{text-decoration:none;filter:brightness(1.06)}
+.sb-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
 @media (max-width:640px){
+  .sitebar{position:static;justify-content:space-between;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  main.has-sitebar h1.crumbs{padding-right:0}
   main{padding-top:20px}
   h1.crumbs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 0;margin:0 0 12px;font:700 .74rem/1.3 var(--f-head);text-transform:uppercase;letter-spacing:.08em;color:var(--y)}
   .frow{grid-template-columns:1fr}
@@ -160,7 +173,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
 </head>
 <body>
 <main id="app"><noscript><p class="noscript">Для просмотра страницы включите JavaScript.</p></noscript></main>
-<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-11-29T19:08:36.005+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-29T17:36:33.198+00:00","size":7285556},"report_full":{"updated_at":"2026-11-29T17:37:35.678+00:00","size":7331763},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
+<script id="tests-data" type="application/json">{"schema":2,"catalog_title":"Прототипы (тест)","link_style":"dir","generated_at":"2026-12-02T17:16:30.133+00:00","page":"tests-feature","feature":"recommended-tasks-ut","features":[{"slug":"recommended-tasks-ut","title":"Рекомендованные задания (юзер-тест)","description":"Рекомендованные задания (OneState) для юзер-теста: планшет с заданиями, отслеживание на HUD, прогресс по задачам и целям.","created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-16T09:27:07.440+00:00","tests":[{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"report":{"updated_at":"2026-11-29T17:36:33.198+00:00","size":7285556},"report_full":{"updated_at":"2026-11-29T17:37:35.678+00:00","size":7331763},"created_at":"2026-11-16T09:27:07.440+00:00","updated_at":"2026-11-17T08:40:47.421+00:00","version":1,"slug":"recommended-tasks-01"},{"title":"Рекомендованные задания","status":"closed","mode":"shared","demo":false,"scenarios":6,"prototype":{"feature":"recommended-tasks-ut","prototype":"prototype-2","version":1,"in_catalog":true,"title":"Prototype_2","feature_title":"Рекомендованные задания (юзер-тест)"},"created_at":"2026-11-17T16:05:02.773+00:00","updated_at":"2026-11-18T14:23:34.961+00:00","version":1,"slug":"recommended-tasks-02"}]}]}</script>
 <script>
 (function () {
   "use strict";
@@ -228,6 +241,22 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
     (f.tests || []).forEach(function (t) { if (String(t.updated_at || "") > u) u = String(t.updated_at); });
     return u;
   }
+  // плашка сборки: root — путь от этой страницы к корню каталога ("", "../", "../../"). Список файлов сайта кладёт сборка
+  // комплектом (у каталога с ручной заливкой); нет его (каталог пишет сам скилл, локальная папка) — плашки нет
+  function siteBar(root) {
+    if (!window.fetch) return;
+    fetch(root + "_site/files.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      var d = m && m.generated_at && new Date(m.generated_at);
+      if (!d || isNaN(d)) return;
+      var bar = el("div", "sitebar"), w = el("span", "sb-when", "сборка ");
+      w.appendChild(el("b", "mono", d.toLocaleDateString("ru-RU") + " " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })));
+      bar.appendChild(w);
+      var a = el("a", "sb-btn", "Срез для Claude"); a.href = root + "_site/" + (fileLinks ? "index.html" : "");
+      a.title = "Страница среза каталога: скопировать срез и вставить в чат с Claude";
+      bar.appendChild(a);
+      app.insertBefore(bar, app.firstChild); app.classList.add("has-sitebar");
+    }).catch(function () {});
+  }
   function footer() {
     app.appendChild(el("footer", null, "Страница создаётся автоматически при публикации теста. Ручные правки будут перезаписаны."));
   }
@@ -269,6 +298,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
   function st(t) { return has(t.status) ? t.status : "draft"; }
 
   function renderSection() {
+    siteBar("../");
     document.title = siteTitle + " · Юзер-тесты";
     app.appendChild(el("h1", null, catalogTitle));
     var nav = el("nav", "ut-tabs");
@@ -300,12 +330,14 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-si
         });
         R.appendChild(ul);
       }
+      if (!R.childNodes.length) { card.removeChild(R); card.className += " solo"; }
       grid.appendChild(card);
     });
     footer();
   }
 
   function renderFeature(f) {
+    siteBar("../../");
     var title = has(f.title) ? f.title : f.slug;
     document.title = title + " · Юзер-тесты · " + siteTitle;
     app.appendChild(crumbs([[catalogTitle, (fileLinks ? "../../index.html" : "../../")], ["Юзер-тесты", (fileLinks ? "../index.html" : "../")], [title]]));
